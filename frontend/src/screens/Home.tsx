@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { Avatar } from "../components/Avatar";
 import { LangToggle } from "../components/LangToggle";
+import { TodayStrip } from "../components/TodayStrip";
 import { api } from "../lib/api";
 import { currentTimeOfDay, TIME_EMOJI } from "../lib/time";
 
@@ -39,6 +40,8 @@ export function Home() {
           <Link to="/parent" className="rounded-full bg-white/80 px-3 py-2 text-2xl shadow" aria-label={t("home.parents")}>⚙️</Link>
         </div>
       </header>
+
+      <div className="mt-4"><TodayStrip /></div>
 
       <main className="flex flex-1 flex-wrap items-center justify-center gap-12">
         {children.map((child) => (

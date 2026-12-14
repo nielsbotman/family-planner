@@ -4,14 +4,16 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { Avatar } from "../components/Avatar";
+import { PinLogin } from "../components/PinLogin";
 import { LangToggle } from "../components/LangToggle";
 import { api, ApiError, type ProfileInput } from "../lib/api";
+import { CalendarsTab } from "./parent/CalendarsTab";
 import { ProfilesTab } from "./parent/ProfilesTab";
 import { RequestsTab } from "./parent/RequestsTab";
 import { RewardsTab } from "./parent/RewardsTab";
 import { RoutinesTab } from "./parent/RoutinesTab";
 
-const TABS = ["requests", "profiles", "routines", "rewards"] as const;
+const TABS = ["requests", "profiles", "routines", "rewards", "calendars"] as const;
 type Tab = (typeof TABS)[number];
 
 /** Parent area: works on the wall tablet and on a phone. Protected by a PIN. */
@@ -58,6 +60,7 @@ export function Parent() {
       {tab === "profiles" && <ProfilesTab currentParentId={me.parent.id} />}
       {tab === "routines" && <RoutinesTab />}
       {tab === "rewards" && <RewardsTab />}
+      {tab === "calendars" && <CalendarsTab />}
     </div>
   );
 }
@@ -91,46 +94,13 @@ function Setup() {
 }
 
 function Login() {
-  const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const { data: profiles = [] } = useQuery({ queryKey: ["profiles"], queryFn: api.profiles });
-  const parents = profiles.filter((p) => p.role === "parent" && p.has_pin);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [pin, setPin] = useState("");
-  const login = useMutation({
-    mutationFn: () => api.login(selected ?? parents[0].id, pin),
-    onSuccess: () => queryClient.invalidateQueries(),
-    onError: () => setPin(""),
-  });
-  const chosen = selected ?? parents[0]?.id;
-
-  const press = (digit: string) => setPin((p) => (p + digit).slice(0, 8));
-
   return (
-    <div className="mx-auto flex max-w-sm flex-col items-center gap-6 p-6">
+    <div className="mx-auto flex max-w-sm flex-col gap-6 p-6">
       <div className="flex w-full justify-between">
         <Link to="/" className="rounded bg-slate-100 px-3 py-2">🏠</Link>
         <LangToggle />
       </div>
-      <h1 className="text-2xl font-bold">{t("parent.loginTitle")}</h1>
-      <div className="flex gap-4">
-        {parents.map((p) => (
-          <button key={p.id} onClick={() => setSelected(p.id)} className={`flex flex-col items-center gap-1 rounded-xl p-2 ${chosen === p.id ? "bg-amber-100" : ""}`}>
-            <Avatar profile={p} size={64} />
-            <span className="font-semibold">{p.name}</span>
-          </button>
-        ))}
-      </div>
-      <div className="flex h-8 gap-2 text-3xl" aria-label={t("parent.enterPin")}>{"●".repeat(pin.length) || <span className="text-base text-slate-400">{t("parent.enterPin")}</span>}</div>
-      {login.isError && <p className="text-red-600">{t("parent.wrongPin")}</p>}
-      <div className="grid grid-cols-3 gap-3">
-        {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-          <button key={d} onClick={() => press(d)} className="h-16 w-16 rounded-full bg-slate-100 text-2xl font-bold active:bg-slate-200">{d}</button>
-        ))}
-        <button onClick={() => setPin((p) => p.slice(0, -1))} className="h-16 w-16 rounded-full text-2xl">⌫</button>
-        <button onClick={() => press("0")} className="h-16 w-16 rounded-full bg-slate-100 text-2xl font-bold active:bg-slate-200">0</button>
-        <button onClick={() => login.mutate()} disabled={pin.length < 4} className="h-16 w-16 rounded-full bg-amber-500 text-2xl text-white disabled:opacity-40">✓</button>
-      </div>
+      <PinLogin />
     </div>
   );
 }

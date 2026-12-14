@@ -1,29 +1,36 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.config import DATA_DIR, STATIC_DIR, UPLOAD_DIR
-from app.db import Base, SessionLocal, engine
+from app.config import CALENDAR_SYNC_INTERVAL_SECONDS, DATA_DIR, STATIC_DIR, UPLOAD_DIR
+from app.db import SessionLocal
+from app.migrations import upgrade_database
 from app.realtime import manager
-from app.routers import auth, profiles, rewards, routines, uploads
+from app.routers import auth, calendar, profiles, rewards, routines, uploads
 from app.seed import seed_if_empty
+from app.services.calendar.sync import sync_loop
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    Base.metadata.create_all(engine)
+    upgrade_database()
     with SessionLocal() as db:
         seed_if_empty(db)
+    sync_task = asyncio.create_task(
+        sync_loop(SessionLocal, CALENDAR_SYNC_INTERVAL_SECONDS, on_synced=lambda: manager.broadcast("calendar"))
+    )
     yield
+    sync_task.cancel()
 
 
 app = FastAPI(title="Family Planner", lifespan=lifespan)
 
-for module in (auth, profiles, routines, rewards, uploads):
+for module in (auth, profiles, routines, rewards, uploads, calendar):
     app.include_router(module.router)
 
 

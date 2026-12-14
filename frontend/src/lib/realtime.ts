@@ -7,6 +7,7 @@ const TOPIC_QUERIES: Record<string, string[][]> = {
   routines: [["routines"], ["today"]],
   progress: [["today"], ["profiles"]],
   rewards: [["rewards"], ["requests"], ["profiles"]],
+  calendar: [["events"], ["calendar-accounts"]],
 };
 
 /** Keeps every screen live: the wall tablet and parents' phones update without a refresh. */

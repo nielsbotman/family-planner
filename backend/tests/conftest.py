@@ -72,3 +72,17 @@ def parent_client(client):
     )
     assert response.status_code == 200
     return client
+
+
+@pytest.fixture
+def caldav_server(tmp_path):
+    """A fresh Radicale CalDAV server with two calendars, like an iCloud account."""
+    from tests.radicale_server import start_radicale
+
+    process, server = start_radicale(tmp_path)
+    principal = server.client().principal()
+    principal.make_calendar(name="Gezin")
+    principal.make_calendar(name="Niels werk")
+    yield server
+    process.terminate()
+    process.wait()

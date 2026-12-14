@@ -1,7 +1,17 @@
 {
-  "app": { "title": "Family Planner", "language": "Language" },
-  "home": { "whoAreYou": "Who are you?", "parents": "Parents" },
-  "time": { "morning": "Morning", "afternoon": "Afternoon", "evening": "Evening" },
+  "app": {
+    "title": "Family Planner",
+    "language": "Language"
+  },
+  "home": {
+    "whoAreYou": "Who are you?",
+    "parents": "Parents"
+  },
+  "time": {
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening"
+  },
   "routine": {
     "nothingToday": "Nothing left to do. Go play!",
     "allDone": "Great job!",
@@ -28,7 +38,13 @@
     "login": "Log in",
     "logout": "Log out",
     "toWall": "Go to wall screen",
-    "tabs": { "requests": "Requests", "profiles": "Profiles", "routines": "Routines", "rewards": "Rewards" },
+    "tabs": {
+      "requests": "Requests",
+      "profiles": "Profiles",
+      "routines": "Routines",
+      "rewards": "Rewards",
+      "calendars": "Calendars"
+    },
     "noRequests": "No open requests.",
     "approve": "Approve",
     "reject": "Reject",
@@ -75,5 +91,67 @@
     "removeMedia": "Remove",
     "voice": "Voice"
   },
-  "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+  "weekdays": [
+    "Mon",
+    "Tue",
+    "Wed",
+    "Thu",
+    "Fri",
+    "Sat",
+    "Sun"
+  ],
+  "calendar": {
+    "title": "Calendar",
+    "today": "Today",
+    "nothingToday": "Nothing on the calendar today",
+    "allDay": "All day",
+    "add": "Event",
+    "refresh": "Refresh",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "week": "Week {{n}}",
+    "more": "+{{count}} more",
+    "form": {
+      "newTitle": "New event",
+      "editTitle": "Edit event",
+      "what": "What",
+      "where": "Where (optional)",
+      "forWhom": "For whom",
+      "everyone": "Everyone",
+      "start": "Start",
+      "end": "End",
+      "from": "From",
+      "to": "Until (incl.)"
+    },
+    "readOnly": "Edit this event on your phone.",
+    "readOnlyRecurring": "Repeating event: edit it on your phone.",
+    "errors": {
+      "no_family_calendar": "First pick a family calendar under Parents → Calendars.",
+      "calendar_unreachable": "The calendar can't be reached. Try again in a moment.",
+      "end_before_start": "The end must be after the start."
+    }
+  },
+  "calendars": {
+    "intro": "Connect iCloud calendars. Use an app-specific password, not your normal Apple ID password.",
+    "howTo": "How to make one",
+    "connect": "Connect iCloud",
+    "appleId": "Apple ID (email)",
+    "appPassword": "App-specific password",
+    "server": "Server (empty = iCloud)",
+    "advanced": "Other CalDAV server",
+    "connectFailed": "Couldn't connect. Are the Apple ID and app-specific password right?",
+    "disconnect": "Disconnect",
+    "lastSync": "Last updated: {{time}}",
+    "never": "never",
+    "syncError": "Update failed: {{error}}",
+    "show": "Show",
+    "family": "Family calendar",
+    "familyHint": "New events from the tablet go here. Share this calendar with your partner in iCloud.",
+    "whose": "Whose",
+    "everyone": "Everyone"
+  },
+  "pin": {
+    "remember": "Remember me on this device (only on your own phone)"
+  }
 }

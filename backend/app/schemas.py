@@ -142,8 +142,71 @@ class RewardRequestOut(ORM):
 class LoginIn(BaseModel):
     profile_id: int
     pin: str
+    remember: bool = False  # True on a parent's own phone; False on the shared wall tablet
 
 
 class MeOut(BaseModel):
     parent: ProfileOut | None
     needs_setup: bool  # true when no parent with a PIN exists yet
+
+
+# --- Calendar ---------------------------------------------------------------
+
+class CalendarAccountIn(BaseModel):
+    provider: str = Field(default="icloud", pattern=r"^icloud$")
+    username: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=1, max_length=255)  # app-specific password
+    server_url: str | None = None  # defaults to iCloud; set for other CalDAV servers
+
+
+class CalendarSourceOut(ORM):
+    id: int
+    account_id: int
+    name: str
+    profile_id: int | None
+    visible: bool
+    is_family_target: bool
+
+
+class CalendarAccountOut(ORM):
+    """Deliberately has no password field: the password never leaves the server."""
+
+    id: int
+    provider: str
+    username: str
+    server_url: str
+    last_sync_at: datetime | None
+    last_error: str | None
+    sources: list[CalendarSourceOut]
+
+
+class CalendarSourceUpdate(BaseModel):
+    profile_id: int | None
+    visible: bool
+    is_family_target: bool
+
+
+class EventIn(BaseModel):
+    """Times are house time. Timed: "2026-12-15T10:00". All-day: "2026-12-15", end = last day (inclusive)."""
+
+    title: str = Field(min_length=1, max_length=255)
+    location: str | None = Field(default=None, max_length=255)
+    all_day: bool = False
+    start: str
+    end: str
+    profile_ids: list[int] = []  # empty = the whole family
+
+
+class EventOut(BaseModel):
+    """Timed events: ISO datetimes in UTC ("...Z"). All-day: dates, end = last day (inclusive)."""
+
+    id: int
+    source_id: int
+    title: str
+    location: str | None
+    start: str
+    end: str
+    all_day: bool
+    recurring: bool
+    profile_ids: list[int]
+    editable: bool

@@ -21,4 +21,11 @@ def _load_secret_key() -> str:
 
 
 SECRET_KEY = _load_secret_key()
-SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 90  # parents stay logged in on their phone for 90 days
+SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 90  # "remember me": parents stay logged in on their phone for 90 days
+SHORT_SESSION_SECONDS = 10 * 60  # without "remember me" (the wall tablet): back to kid mode after 10 minutes
+
+# The house clock: decides what "today" is and the time zone of events created on the tablet.
+TIMEZONE = os.environ.get("PLANNER_TIMEZONE", os.environ.get("TZ", "Europe/Amsterdam"))
+CALENDAR_SYNC_INTERVAL_SECONDS = int(os.environ.get("PLANNER_CALENDAR_SYNC_SECONDS", 300))
+CALENDAR_SYNC_DAYS_BACK = 7
+CALENDAR_SYNC_DAYS_AHEAD = 60

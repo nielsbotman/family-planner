@@ -4,3 +4,7 @@ SQLAlchemy==2.1.10
 pydantic==2.14.4
 itsdangerous==2.2.0
 python-multipart==0.0.34
+alembic==1.20.1
+caldav==3.7.0
+icalendar==7.3.3
+cryptography==51.0.1

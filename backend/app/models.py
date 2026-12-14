@@ -6,7 +6,7 @@ sum of a profile's entries, so points can never silently disappear or be counted
 import enum
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, Enum, ForeignKey, Integer, String, UniqueConstraint, func
+from sqlalchemy import Date, DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
@@ -142,3 +142,67 @@ class RewardRequest(Base):
 
     reward: Mapped[Reward] = relationship()
     profile: Mapped[Profile] = relationship()
+
+
+# --- Calendar -------------------------------------------------------------------
+
+class CalendarAccount(Base):
+    """A connected calendar service, e.g. one Apple ID on iCloud."""
+
+    __tablename__ = "calendar_accounts"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider: Mapped[str] = mapped_column(String(20))  # "icloud" (later: "google", "microsoft", "ics")
+    server_url: Mapped[str] = mapped_column(String(255))
+    username: Mapped[str] = mapped_column(String(255))
+    password_encrypted: Mapped[str] = mapped_column(Text)  # see app/crypto.py; never sent to the browser
+    last_sync_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    last_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
+    sources: Mapped[list["CalendarSource"]] = relationship(back_populates="account", cascade="all, delete-orphan")
+
+
+class CalendarSource(Base):
+    """One calendar inside an account, and how the planner shows it."""
+
+    __tablename__ = "calendar_sources"
+    __table_args__ = (UniqueConstraint("account_id", "remote_url", name="uq_source_url"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("calendar_accounts.id", ondelete="CASCADE"))
+    remote_url: Mapped[str] = mapped_column(String(500))
+    name: Mapped[str] = mapped_column(String(100))
+    # Whose calendar this is: its events get that person's colour. Empty = the whole family.
+    profile_id: Mapped[int | None] = mapped_column(ForeignKey("profiles.id", ondelete="SET NULL"), nullable=True)
+    visible: Mapped[bool] = mapped_column(default=False)  # new calendars start hidden until a parent picks them
+    # The shared family calendar: events created on the tablet are written here.
+    is_family_target: Mapped[bool] = mapped_column(default=False)
+
+    account: Mapped[CalendarAccount] = relationship(back_populates="sources")
+    events: Mapped[list["Event"]] = relationship(back_populates="source", cascade="all, delete-orphan")
+
+
+class Event(Base):
+    """Local copy of a calendar event, refreshed by the sync job. The wall only reads this table.
+
+    Timed events are stored in UTC (naive). All-day events store midnight of their first
+    day and of the day after their last day, as in iCalendar.
+    """
+
+    __tablename__ = "events"
+    __table_args__ = (UniqueConstraint("source_id", "uid", "recurrence_id", name="uq_event_occurrence"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("calendar_sources.id", ondelete="CASCADE"))
+    uid: Mapped[str] = mapped_column(String(255))
+    recurrence_id: Mapped[str] = mapped_column(String(40), default="")  # "" for one-off events
+    href: Mapped[str] = mapped_column(String(500))
+    title: Mapped[str] = mapped_column(String(255))
+    location: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    start: Mapped[datetime] = mapped_column(DateTime)
+    end: Mapped[datetime] = mapped_column(DateTime)
+    all_day: Mapped[bool] = mapped_column(default=False)
+    recurring: Mapped[bool] = mapped_column(default=False)
+    profile_ids: Mapped[str] = mapped_column(String(100), default="")  # comma-separated; "" = everyone
+
+    source: Mapped[CalendarSource] = relationship(back_populates="events")

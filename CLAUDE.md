@@ -3,7 +3,7 @@
 ## What this is
 A wall-mounted tablet app for Niels' family: shared calendar, routines with picture steps, chores, rewards, meals and shopping. Users: two parents and young children (currently 3.5 years and a baby). The children cannot read yet.
 
-The full plan (hosting choice, integrations, phasing) lives in `docs/PLAN.md`. Phases 1–2 (foundation, routines, rewards) are built; calendar, chores, meals + Bring come next.
+The full plan (hosting choice, integrations, phasing) lives in `docs/PLAN.md`. Phases 1–2 (foundation, routines, rewards) are built. Phase 3 (iCloud calendar) is work in progress: backend done and tested, screens built but not yet reviewed. Niels paused it to first make a clickable UI prototype of the whole app; chores, meals + Bring come after that.
 
 ## Stack
 - `backend/`: Python 3.12, FastAPI, SQLAlchemy 2, SQLite. Tests with pytest.
@@ -18,7 +18,8 @@ The full plan (hosting choice, integrations, phasing) lives in `docs/PLAN.md`. P
 - Kid-facing screens must work without reading: picture + audio for everything, touch targets of at least ~120 px, no punishment (no point loss for missed steps).
 - Every user-facing string goes in both `frontend/src/i18n/nl.json` and `en.json`. Bilingual data fields use `_nl` / `_en` suffixes and are read via `useLocalized().pick`.
 - Kid actions (tick a step, ask for a reward) are open on the wall. Setup changes and approving rewards need a parent session (`require_parent`).
-- Schema changes: the app currently uses `create_all` (no migrations yet). Before the first real family data matters, Claude adds Alembic.
+- Schema changes go through Alembic (`backend/alembic/`). The app runs `upgrade head` on startup (`app/migrations.py`). After changing `app/models.py`, Claude generates a migration with `alembic revision --autogenerate` and checks `tests/test_migrations.py` still passes.
+- Calendar providers implement `CalendarProvider` (`app/services/calendar/base.py`). Blocking network calls run via `run_in_threadpool`. The wall reads only the local `Event` cache.
 
 ## Commands
 ```bash

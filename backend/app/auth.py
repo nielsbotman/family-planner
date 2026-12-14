@@ -2,16 +2,20 @@
 
 The wall tablet is open for kid actions (ticking steps, asking for a reward).
 Anything that changes setup or spends points needs a parent session.
+
+Two session lengths: "remember me" on a parent's own phone (90 days), and a short
+session on the shared wall tablet (10 minutes), so it falls back to kid mode by itself.
 """
 import hashlib
 import hmac
 import secrets
+from datetime import datetime, timezone
 
 from fastapi import Cookie, Depends, HTTPException, Response
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from sqlalchemy.orm import Session
 
-from app.config import SECRET_KEY, SESSION_MAX_AGE_SECONDS
+from app.config import SECRET_KEY, SESSION_MAX_AGE_SECONDS, SHORT_SESSION_SECONDS
 from app.db import get_db
 from app.models import Profile, Role
 
@@ -32,11 +36,11 @@ def verify_pin(pin: str, stored: str) -> bool:
     return hmac.compare_digest(candidate, digest)
 
 
-def set_session(response: Response, profile_id: int) -> None:
+def set_session(response: Response, profile_id: int, remember: bool = True) -> None:
     response.set_cookie(
         COOKIE_NAME,
-        _serializer.dumps({"profile_id": profile_id}),
-        max_age=SESSION_MAX_AGE_SECONDS,
+        _serializer.dumps({"profile_id": profile_id, "remember": remember}),
+        max_age=SESSION_MAX_AGE_SECONDS if remember else SHORT_SESSION_SECONDS,
         httponly=True,
         samesite="lax",
     )
@@ -52,8 +56,11 @@ def current_parent(
     if not planner_session:
         return None
     try:
-        data = _serializer.loads(planner_session, max_age=SESSION_MAX_AGE_SECONDS)
+        data, signed_at = _serializer.loads(planner_session, max_age=SESSION_MAX_AGE_SECONDS, return_timestamp=True)
     except (BadSignature, SignatureExpired):
+        return None
+    # The cookie's own expiry is up to the browser; the server checks the short session itself.
+    if not data.get("remember", True) and (datetime.now(timezone.utc) - signed_at).total_seconds() > SHORT_SESSION_SECONDS:
         return None
     profile = db.get(Profile, data.get("profile_id"))
     if profile is None or profile.role != Role.parent:

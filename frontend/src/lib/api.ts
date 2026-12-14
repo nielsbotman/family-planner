@@ -110,6 +110,49 @@ export interface Me {
   needs_setup: boolean;
 }
 
+export interface CalendarSource {
+  id: number;
+  account_id: number;
+  name: string;
+  profile_id: number | null;
+  visible: boolean;
+  is_family_target: boolean;
+}
+
+export interface CalendarAccount {
+  id: number;
+  provider: string;
+  username: string;
+  server_url: string;
+  last_sync_at: string | null;
+  last_error: string | null;
+  sources: CalendarSource[];
+}
+
+/** Timed: start/end are UTC ISO datetimes. All-day: dates, end = last day (inclusive). */
+export interface CalendarEvent {
+  id: number;
+  source_id: number;
+  title: string;
+  location: string | null;
+  start: string;
+  end: string;
+  all_day: boolean;
+  recurring: boolean;
+  profile_ids: number[];
+  editable: boolean;
+}
+
+/** Times in house time: "2026-12-15T10:00", or dates for all-day (end inclusive). */
+export interface EventInput {
+  title: string;
+  location: string | null;
+  all_day: boolean;
+  start: string;
+  end: string;
+  profile_ids: number[];
+}
+
 export class ApiError extends Error {
   constructor(public status: number, public detail: string) {
     super(detail);
@@ -141,7 +184,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export const api = {
   me: () => request<Me>("GET", "/api/auth/me"),
   setup: (data: ProfileInput) => request<Me>("POST", "/api/auth/setup", data),
-  login: (profile_id: number, pin: string) => request<Me>("POST", "/api/auth/login", { profile_id, pin }),
+  login: (profile_id: number, pin: string, remember: boolean) =>
+    request<Me>("POST", "/api/auth/login", { profile_id, pin, remember }),
   logout: () => request<void>("POST", "/api/auth/logout"),
 
   profiles: () => request<Profile[]>("GET", "/api/profiles"),
@@ -168,6 +212,18 @@ export const api = {
     request<RewardRequest>("POST", "/api/rewards/requests", { profile_id, reward_id }),
   approveRequest: (id: number) => request<RewardRequest>("POST", `/api/rewards/requests/${id}/approve`),
   rejectRequest: (id: number) => request<RewardRequest>("POST", `/api/rewards/requests/${id}/reject`),
+
+  calendarAccounts: () => request<CalendarAccount[]>("GET", "/api/calendar/accounts"),
+  connectCalendar: (username: string, password: string, server_url: string | null) =>
+    request<CalendarAccount>("POST", "/api/calendar/accounts", { provider: "icloud", username, password, server_url }),
+  disconnectCalendar: (id: number) => request<void>("DELETE", `/api/calendar/accounts/${id}`),
+  updateCalendarSource: (id: number, data: Pick<CalendarSource, "profile_id" | "visible" | "is_family_target">) =>
+    request<CalendarSource>("PUT", `/api/calendar/sources/${id}`, data),
+  syncCalendars: () => request<void>("POST", "/api/calendar/sync"),
+  events: (start: string, end: string) => request<CalendarEvent[]>("GET", `/api/calendar/events?start=${start}&end=${end}`),
+  createEvent: (data: EventInput) => request<void>("POST", "/api/calendar/events", data),
+  updateEvent: (id: number, data: EventInput) => request<void>("PUT", `/api/calendar/events/${id}`, data),
+  deleteEvent: (id: number) => request<void>("DELETE", `/api/calendar/events/${id}`),
 
   upload: (file: Blob, filename: string) => {
     const form = new FormData();

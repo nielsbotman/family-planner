@@ -1,7 +1,17 @@
 {
-  "app": { "title": "Gezinsplanner", "language": "Taal" },
-  "home": { "whoAreYou": "Wie ben jij?", "parents": "Ouders" },
-  "time": { "morning": "Ochtend", "afternoon": "Middag", "evening": "Avond" },
+  "app": {
+    "title": "Gezinsplanner",
+    "language": "Taal"
+  },
+  "home": {
+    "whoAreYou": "Wie ben jij?",
+    "parents": "Ouders"
+  },
+  "time": {
+    "morning": "Ochtend",
+    "afternoon": "Middag",
+    "evening": "Avond"
+  },
   "routine": {
     "nothingToday": "Niks meer te doen. Lekker spelen!",
     "allDone": "Super gedaan!",
@@ -28,7 +38,13 @@
     "login": "Inloggen",
     "logout": "Uitloggen",
     "toWall": "Naar het wandscherm",
-    "tabs": { "requests": "Verzoeken", "profiles": "Profielen", "routines": "Routines", "rewards": "Beloningen" },
+    "tabs": {
+      "requests": "Verzoeken",
+      "profiles": "Profielen",
+      "routines": "Routines",
+      "rewards": "Beloningen",
+      "calendars": "Agenda's"
+    },
     "noRequests": "Geen openstaande verzoeken.",
     "approve": "Goedkeuren",
     "reject": "Afwijzen",
@@ -75,5 +91,67 @@
     "removeMedia": "Weghalen",
     "voice": "Stem"
   },
-  "weekdays": ["ma", "di", "wo", "do", "vr", "za", "zo"]
+  "weekdays": [
+    "ma",
+    "di",
+    "wo",
+    "do",
+    "vr",
+    "za",
+    "zo"
+  ],
+  "calendar": {
+    "title": "Agenda",
+    "today": "Vandaag",
+    "nothingToday": "Niks in de agenda vandaag",
+    "allDay": "Hele dag",
+    "add": "Afspraak",
+    "refresh": "Verversen",
+    "prevWeek": "Vorige week",
+    "nextWeek": "Volgende week",
+    "thisWeek": "Deze week",
+    "week": "Week {{n}}",
+    "more": "+{{count}} meer",
+    "form": {
+      "newTitle": "Nieuwe afspraak",
+      "editTitle": "Afspraak wijzigen",
+      "what": "Wat",
+      "where": "Waar (optioneel)",
+      "forWhom": "Voor wie",
+      "everyone": "Iedereen",
+      "start": "Begin",
+      "end": "Eind",
+      "from": "Van",
+      "to": "Tot en met"
+    },
+    "readOnly": "Deze afspraak pas je aan op je telefoon.",
+    "readOnlyRecurring": "Herhalende afspraak: aanpassen op je telefoon.",
+    "errors": {
+      "no_family_calendar": "Kies eerst een gezinsagenda bij Ouders → Agenda's.",
+      "calendar_unreachable": "De agenda is niet bereikbaar. Probeer het zo nog eens.",
+      "end_before_start": "Het einde moet na het begin liggen."
+    }
+  },
+  "calendars": {
+    "intro": "Koppel iCloud-agenda's. Gebruik een app-specifiek wachtwoord, niet je gewone Apple ID-wachtwoord.",
+    "howTo": "Zo maak je er een",
+    "connect": "iCloud koppelen",
+    "appleId": "Apple ID (e-mail)",
+    "appPassword": "App-specifiek wachtwoord",
+    "server": "Server (leeg = iCloud)",
+    "advanced": "Andere CalDAV-server",
+    "connectFailed": "Koppelen mislukt. Klopt het Apple ID en het app-specifieke wachtwoord?",
+    "disconnect": "Ontkoppelen",
+    "lastSync": "Laatst bijgewerkt: {{time}}",
+    "never": "nog nooit",
+    "syncError": "Fout bij bijwerken: {{error}}",
+    "show": "Tonen",
+    "family": "Gezinsagenda",
+    "familyHint": "Nieuwe afspraken van de tablet komen hierin. Deel deze agenda in iCloud met je partner.",
+    "whose": "Van wie",
+    "everyone": "Iedereen"
+  },
+  "pin": {
+    "remember": "Onthoud mij op dit apparaat (alleen op je eigen telefoon)"
+  }
 }

@@ -44,7 +44,7 @@ def login(data: LoginIn, response: Response, db: Session = Depends(get_db)):
     profile = db.get(Profile, data.profile_id)
     if profile is None or profile.role != Role.parent or not profile.pin_hash or not verify_pin(data.pin, profile.pin_hash):
         raise HTTPException(status_code=401, detail="wrong_pin")
-    set_session(response, profile.id)
+    set_session(response, profile.id, remember=data.remember)
     return MeOut(parent=to_out(db, profile), needs_setup=False)
 
 

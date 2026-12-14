@@ -20,7 +20,7 @@ See `CLAUDE.md` for commands and conventions, and `docs/PLAN.md` for the plan an
 |---|---|
 | 1. Foundation (profiles, PIN, nl/en, live sync, Docker) | ✅ |
 | 2. Routines + rewards | ✅ |
-| 3. Calendar (Google, Outlook, iCloud, iCal — read + write) | Next |
+| 3. Calendar — iCloud read + write (Google, Outlook, iCal later) | 🚧 Backend done + tested; screens built, not yet reviewed |
 | 4. Chores with automatic distribution | Planned |
 | 5. Meals + Bring | Planned |
 | 6. Polish (screensaver, night mode, backups, tablet guide) | Planned |
