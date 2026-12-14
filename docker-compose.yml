@@ -1,0 +1,13 @@
+services:
+  planner:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - planner-data:/data   # SQLite database, uploaded photos and voice clips, secret key
+    environment:
+      TZ: Europe/Amsterdam   # "today" and morning/evening follow the house clock
+    restart: unless-stopped
+
+volumes:
+  planner-data:
