@@ -6,3 +6,4 @@ backend/data/
 backend/app/static/
 frontend/node_modules/
 frontend/dist/
+frontend/*.tsbuildinfo
